@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SK Taman Gembira Weather // FUTURESCOPE</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --neon-cyan: #00f3ff;
+            --neon-pink: #bc13fe;
+            --neon-blue: #0066ff;
+            --dark-bg: #050510;
+            --glass-panel: rgba(10, 20, 40, 0.7);
+            --grid-color: rgba(0, 243, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            background-image:
+                linear-gradient(rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.8)),
+                repeating-linear-gradient(0deg, transparent, transparent 1px, var(--grid-color) 1px, var(--grid-color) 2px),
+                repeating-linear-gradient(90deg, transparent, transparent 1px, var(--grid-color) 1px, var(--grid-color) 2px);
+            background-size: 100% 100%, 40px 40px, 40px 40px;
+            background-attachment: fixed;
+            min-height: 100vh;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Scanline effect */
+        body::after {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 2;
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+        }
+
+        .container {
+            position: relative;
+            z-index: 3;
+            max-width: 900px;
+            width: 95%;
+            background: var(--glass-panel);
+            border: 1px solid var(--neon-cyan);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.2), inset 0 0 20px rgba(0, 243, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            clip-path: polygon(0 0,
+                    100% 0,
+                    100% calc(100% - 30px),
+                    calc(100% - 30px) 100%,
+                    0 100%);
+        }
+
+        /* Decorative corner markers */
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 20px;
+            height: 20px;
+            border-top: 2px solid var(--neon-pink);
+            border-left: 2px solid var(--neon-pink);
+        }
+
+        .container::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 20px;
+            height: 20px;
+            border-bottom: 2px solid var(--neon-pink);
+            border-right: 2px solid var(--neon-pink);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+            position: relative;
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px var(--neon-cyan);
+            background: linear-gradient(90deg, #fff, var(--neon-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .location-sub {
+            color: var(--neon-cyan);
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* Main Display */
+        .current-weather-panel {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            border-bottom: 1px solid rgba(0, 243, 255, 0.3);
+            padding-bottom: 40px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .temp-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            border: 2px solid var(--neon-blue);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4.5rem;
+            color: #fff;
+            text-shadow: 0 0 20px var(--neon-blue);
+            box-shadow: 0 0 30px rgba(0, 102, 255, 0.3), inset 0 0 20px rgba(0, 102, 255, 0.2);
+            position: relative;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        /* Animated ring */
+        .temp-circle::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            border-top-color: var(--neon-cyan);
+            border-bottom-color: var(--neon-pink);
+            animation: spin 4s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .weather-info {
+            text-align: right;
+        }
+
+        .condition-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            text-transform: uppercase;
+            color: var(--neon-pink);
+            text-shadow: 0 0 10px var(--neon-pink);
+            margin-bottom: 10px;
+        }
+
+        .coords {
+            font-family: 'Courier New', monospace;
+            color: var(--neon-cyan);
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        /* Forecast Grid */
+        .forecast-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+            gap: 20px;
+        }
+
+        .forecast-card {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 20px 10px;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .forecast-card:hover {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.3);
+            transform: translateY(-5px);
+        }
+
+        .card-day {
+            color: var(--neon-cyan);
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .card-icon {
+            font-size: 2rem;
+            margin: 10px 0;
+            filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.5));
+        }
+
+        .card-temp {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+        }
+
+        .loading-glitch {
+            color: var(--neon-cyan);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            animation: glitch 1s linear infinite;
+        }
+
+        @keyframes glitch {
+
+            2%,
+            64% {
+                transform: translate(2px, 0) skew(0deg);
+            }
+
+            4%,
+            60% {
+                transform: translate(-2px, 0) skew(0deg);
+            }
+
+            62% {
+                transform: translate(0, 0) skew(5deg);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .current-weather-panel {
+                flex-direction: column;
+                text-align: center;
+                gap: 30px;
+            }
+
+            .weather-info {
+                text-align: center;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <header>
+            <h1>SK Taman Gembira</h1>
+            <div class="location-sub">Weather Command Center</div>
+        </header>
+
+        <main id="app">
+            <div style="text-align:center; padding: 50px;">
+                <div class="loading-glitch">INITIALIZING SENSORS...</div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const LAT = 3.036857;
+        const LON = 101.429877;
+        const API_URL = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Asia%2FSingapore`;
+
+        const weatherCodes = {
+            0: { label: 'Clear', icon: '☀️' },
+            1: { label: 'Mainly Clear', icon: '🌤️' },
+            2: { label: 'Partly Cloudy', icon: '⛅' },
+            3: { label: 'Overcast', icon: '☁️' },
+            45: { label: 'Fog', icon: '🌫️' },
+            48: { label: 'Rime Fog', icon: '🌫️' },
+            51: { label: 'Drizzle (L)', icon: '🌦️' },
+            53: { label: 'Drizzle (M)', icon: '🌦️' },
+            55: { label: 'Drizzle (H)', icon: '🌧️' },
+            61: { label: 'Rain (Slgt)', icon: '🌧️' },
+            63: { label: 'Rain (Mod)', icon: '🌧️' },
+            65: { label: 'Rain (Hvy)', icon: 'storm' },
+            71: { label: 'Snow (L)', icon: '❄️' },
+            73: { label: 'Snow (M)', icon: '❄️' },
+            80: { label: 'Showers', icon: 'guo' },
+            81: { label: 'Hvy Showers', icon: '⛈️' },
+            95: { label: 'Thunder', icon: '⚡' },
+            96: { label: 'Thunder+Hail', icon: '⛈️' }
+        };
+
+        function getWeatherInfo(code) {
+            return weatherCodes[code] || { label: 'Unknown', icon: '📡' };
+        }
+
+        function getDayName(dateStr) {
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('en-US', { weekday: 'short' });
+        }
+
+        async function fetchWeather() {
+            try {
+                // Simulate "boot up" delay for effect
+                await new Promise(r => setTimeout(r, 800));
+
+                const response = await fetch(API_URL);
+                const data = await response.json();
+                renderWeather(data);
+            } catch (error) {
+                console.error(error);
+                document.getElementById('app').innerHTML = '<div class="loading-glitch">CONNECTION FAILED // RETRYING</div>';
+            }
+        }
+
+        function renderWeather(data) {
+            const current = data.current;
+            const daily = data.daily;
+            const currentInfo = getWeatherInfo(current.weather_code);
+
+            let html = `
+                <section class="current-weather-panel">
+                    <div class="temp-circle">
+                        ${Math.round(current.temperature_2m)}°
+                    </div>
+                    <div class="weather-info">
+                        <div class="condition-text">${currentInfo.label}</div>
+                        <div class="coords">LAT: ${LAT.toFixed(4)} // LON: ${LON.toFixed(4)}</div>
+                        <div style="color:var(--neon-blue); margin-top:5px;">STATUS: ONLINE</div>
+                    </div>
+                </section>
+
+                <div style="border-left: 3px solid var(--neon-cyan); padding-left: 10px; margin-bottom: 20px; font-family: 'Orbitron'; font-size: 1.2rem; color: #fff;">
+                    TACTICAL FORECAST (7-DAY)
+                </div>
+
+                <div class="forecast-grid">
+            `;
+
+            for (let i = 0; i < 7; i++) {
+                const dayCode = daily.weather_code[i];
+                const dayMax = Math.round(daily.temperature_2m_max[i]);
+                const dayDate = daily.time[i];
+                const dayInfo = getWeatherInfo(dayCode);
+
+                html += `
+                    <div class="forecast-card">
+                        <div class="card-day">${i === 0 ? 'TODAY' : getDayName(dayDate)}</div>
+                        <div class="card-icon">${dayInfo.icon}</div>
+                        <div class="card-temp">${dayMax}°</div>
+                    </div>
+                `;
+            }
+
+            html += `</div>`;
+            document.getElementById('app').innerHTML = html;
+        }
+
+        fetchWeather();
+    </script>
+</body>
+
+</html>
