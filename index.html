@@ -374,9 +374,14 @@
                 const dayDate = daily.time[i];
                 const dayInfo = getWeatherInfo(dayCode);
 
+                const isToday = i === 0;
+                const clickAttr = isToday ? 'onclick="window.location.href=\'hourly.html\'"' : '';
+                const styleAttr = isToday ? 'style="cursor: pointer; border: 1px solid var(--neon-pink);"' : '';
+                const dayLabel = isToday ? 'TODAY (VIEW HOURLY)' : getDayName(dayDate);
+
                 html += `
-                    <div class="forecast-card">
-                        <div class="card-day">${i === 0 ? 'TODAY' : getDayName(dayDate)}</div>
+                    <div class="forecast-card" ${clickAttr} ${styleAttr}>
+                        <div class="card-day">${dayLabel}</div>
                         <div class="card-icon">${dayInfo.icon}</div>
                         <div class="card-temp">${dayMax}°</div>
                     </div>
